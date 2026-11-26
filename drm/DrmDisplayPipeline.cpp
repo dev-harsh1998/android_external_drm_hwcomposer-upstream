@@ -160,7 +160,7 @@ auto DrmDisplayPipeline::GetUsablePlanes() const -> UsablePlanes {
         }
       } else if (plane->GetType() == DRM_PLANE_TYPE_CURSOR) {
         if (cursor) {
-          ALOGW(
+          ALOGV(
               "Encountered multiple cursor planes for CRTC %d. Ignoring "
               "plane %d",
               crtc->Get()->GetId(), plane->GetId());
