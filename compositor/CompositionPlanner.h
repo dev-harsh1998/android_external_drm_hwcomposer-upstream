@@ -23,6 +23,8 @@
 #include <type_traits>
 #include <vector>
 
+#include "compositor/DisplayInfo.h"
+
 namespace android::drm_hwcomposer {
 
 enum class CompositionType;
@@ -117,10 +119,21 @@ class CompositionPlanner {
       }
     };
 
-    const auto colorspace = get_colorspace(layers.front());
+    // SurfaceFlinger may report Dataspace::UNKNOWN (mapped to kDefault) for
+    // otherwise SDR layers such as SystemUI overlays. Treat unset colorspace
+    // as BT.709 for the mismatch check so it remains compatible with the
+    // sRGB/BT.709 layers used by the rest of the scene. This normalization is
+    // for comparison only; the stored layer colorspace is unchanged.
+    auto normalize_colorspace = [](HwcColorspace cs) {
+      return cs == HwcColorspace::kDefault ? HwcColorspace::kBt709 : cs;
+    };
+
+    const auto colorspace =
+        normalize_colorspace(get_colorspace(layers.front()));
     return std::any_of(layers.begin() + 1, layers.end(),
                        [&](const auto& item) {
-                         return get_colorspace(item) != colorspace;
+                         return normalize_colorspace(get_colorspace(item)) !=
+                                colorspace;
                        });
   }
 };
