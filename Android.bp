@@ -308,6 +308,8 @@ cc_test_host {
         "compositor/FlatteningEventAtomReporter.cpp",
         "compositor/FrameTimeHistory.cpp",
         "compositor/FrameTimeHistoryTest.cpp",
+        "compositor/GenericCompositionPlanner.cpp",
+        "compositor/GenericCompositionPlannerTest.cpp",
         "compositor/GenericLayerMapperCompositionPlanner.cpp",
         "compositor/GenericLayerMapperCompositionPlannerTest.cpp",
         "compositor/IntelMappingValidator.cpp",

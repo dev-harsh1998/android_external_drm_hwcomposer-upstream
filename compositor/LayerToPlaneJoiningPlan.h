@@ -46,6 +46,7 @@ struct LayerToPlaneJoiningPlan {
   };
 
   std::vector<LayerToPlaneJoining> plan;
+  // 0-based index into |plan| for the client target layer (not SF z-order).
   std::optional<int> client_z_order;
 
   static auto CreateLayerToPlaneJoiningPlan(
