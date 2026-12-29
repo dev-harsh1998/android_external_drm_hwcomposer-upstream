@@ -211,6 +211,8 @@ TEST(GenericLayerMapperCompositionPlannerTest,
   GenericLayerMapperCompositionPlanner planner;
   MockCompositorDisplay mock_display;
 
+  // Use the same video underlay as the mixed-colorspace tests. Two ordinary
+  // RGBA layers can both stay CLIENT even when their colorspaces match.
   HwcLayer layer1 = CompositorTestUtils::CreateLayer(&mock_display,
                                                      IRect{.left = 0,
                                                            .top = 0,
@@ -218,7 +220,8 @@ TEST(GenericLayerMapperCompositionPlannerTest,
                                                            .bottom = 1080},
                                                      /*z_order=*/0,
                                                      CompositionType::kDevice,
-                                                     /*alpha=*/kOpaque);
+                                                     /*alpha=*/kOpaque,
+                                                     DRM_FORMAT_NV12);
   HwcLayer::LayerProperties props1;
   props1.colorspace = HwcColorspace::kBt709;
   layer1.SetLayerProperties(props1);
@@ -258,6 +261,28 @@ TEST(GenericLayerMapperCompositionPlannerTest,
             (CompositionPlanner::CompositionTypeMap{
                 {&layer1, CompositionType::kDevice},
                 {&layer2, CompositionType::kDevice}}));
+  EXPECT_EQ(result.composition.flatten_reason,
+            CompositionPlanner::FlattenReason::kNone);
+}
+
+TEST(GenericLayerMapperCompositionPlannerTest,
+     DefaultAndBt709RgbaLayersHaveMatchingColorspaces) {
+  MockCompositorDisplay display;
+  const IRect bounds{.left = 0, .top = 0, .right = 1920, .bottom = 1080};
+  auto first = CompositorTestUtils::CreateLayer(&display, bounds, 0,
+                                                CompositionType::kDevice);
+  auto second = CompositorTestUtils::CreateLayer(&display, bounds, 1,
+                                                 CompositionType::kDevice);
+  HwcLayer::LayerProperties props;
+  props.colorspace = HwcColorspace::kBt709;
+  first.SetLayerProperties(props);
+  props.colorspace = HwcColorspace::kDefault;
+  second.SetLayerProperties(props);
+  const std::vector<const HwcLayer*> layers{&first, &second};
+  EXPECT_FALSE(CompositionPlanner::LayersUseDifferentColorspaces(layers));
+  props.colorspace = HwcColorspace::kBt2020;
+  second.SetLayerProperties(props);
+  EXPECT_TRUE(CompositionPlanner::LayersUseDifferentColorspaces(layers));
 }
 
 TEST(GenericLayerMapperCompositionPlannerTest,
